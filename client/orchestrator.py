@@ -1,4 +1,3 @@
-
 import asyncio
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
@@ -79,6 +78,41 @@ async def browser_operation():
                 print("Invalid choice")
 
 
+async def coding_operation():
+    async with streamablehttp_client(
+        "http://127.0.0.1:8003/mcp"
+    ) as (read_stream, write_stream, _):
+
+        async with ClientSession(read_stream, write_stream) as session:
+
+            await session.initialize()
+
+            print("\n===== PYTHON CODE EXECUTION =====")
+
+            print("Enter your Python code.")
+            print("Type END on a new line to finish.")
+
+            lines = []
+
+            while True:
+                line = input()
+
+                if line.strip() == "END":
+                    break
+
+                lines.append(line)
+
+            code = "\n".join(lines)
+
+            result = await session.call_tool(
+                "run_python",
+                {"code": code}
+            )
+
+            print("\nExecution Result:")
+            print(result)
+
+
 async def main():
 
     while True:
@@ -88,7 +122,8 @@ async def main():
             "1. List Files\n"
             "2. Show Students\n"
             "3. Browser Operations\n"
-            "4. Exit\n"
+            "4. Python Code Execution\n"
+            "5. Exit\n"
             "Enter choice: "
         )
 
@@ -102,6 +137,9 @@ async def main():
             await browser_operation()
 
         elif choice == "4":
+            await coding_operation()
+
+        elif choice == "5":
             print("Goodbye")
             break
 
@@ -110,3 +148,4 @@ async def main():
 
 
 asyncio.run(main())
+
